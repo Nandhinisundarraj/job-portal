@@ -1,6 +1,8 @@
 
 import { getAllJobs } from "../../lib/api";
 import "./jobs.css";
+const DASHBOARD_URL =
+  process.env.NEXT_PUBLIC_DASHBOARD_URL || "http://localhost:5173";
 
 export const dynamic = "force-dynamic";
 
@@ -132,7 +134,7 @@ export default async function JobsPage({ searchParams }) {
                   </span>
 
                   <a
-                    href={`http://localhost:5173/login?jobId=${encodeURIComponent(job.id)}`}
+                    href={`${DASHBOARD_URL}/login?jobId=${encodeURIComponent(job.id)}`}
                     className="apply-job-btn"
                   >
                     Apply Now
