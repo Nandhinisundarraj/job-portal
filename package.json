@@ -5,10 +5,11 @@
   "main": "index.js",
   "scripts": {
     "dev": "nodemon api/server.js",
-    "start": "node api/server.js",
-    "db:generate": "prisma generate --schema=backend/prisma/schema.prisma",
-    "db:migrate": "prisma migrate dev --schema=backend/prisma/schema.prisma",
-    "db:seed": "node backend/prisma/seed.js"
+  "start": "node api/server.js",
+  "postinstall": "prisma generate --schema=backend/prisma/schema.prisma",
+  "db:generate": "prisma generate --schema=backend/prisma/schema.prisma",
+  "db:migrate": "prisma migrate dev --schema=backend/prisma/schema.prisma",
+  "db:seed": "node backend/prisma/seed.js"
   },
   "keywords": [],
   "author": "",
