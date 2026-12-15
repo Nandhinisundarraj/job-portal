@@ -1,6 +1,7 @@
-
+import Link from "next/link";
 import { getAllJobs } from "../../lib/api";
 import "./jobs.css";
+
 const DASHBOARD_URL =
   process.env.NEXT_PUBLIC_DASHBOARD_URL || "http://localhost:5173";
 
@@ -20,7 +21,9 @@ function formatSalary(min, max) {
 function formatJobType(type) {
   if (!type) return "Not specified";
 
-  return type.replaceAll("_", " ").toLowerCase()
+  return type
+    .replaceAll("_", " ")
+    .toLowerCase()
     .replace(/\b\w/g, (char) => char.toUpperCase());
 }
 
@@ -32,6 +35,15 @@ function formatDate(date) {
     month: "short",
     year: "numeric",
   });
+}
+
+function plainPreview(text) {
+  if (!text) return "";
+
+  return text
+    .replace(/[#*_`>]/g, "")
+    .replace(/\s+/g, " ")
+    .trim();
 }
 
 export default async function JobsPage({ searchParams }) {
@@ -48,7 +60,6 @@ export default async function JobsPage({ searchParams }) {
   return (
     <main className="public-jobs-page">
       <div className="public-jobs-container">
-
         <form action="/jobs" method="GET" className="jobs-search-bar">
           <input
             type="text"
@@ -96,12 +107,15 @@ export default async function JobsPage({ searchParams }) {
           <div className="public-jobs-grid">
             {jobs.map((job) => (
               <article className="public-job-card" key={job.id}>
-
                 <div className="job-card-header">
                   <div className="company-icon">▦</div>
 
                   <div className="job-title-section">
-                    <h2>{job.title}</h2>
+                    <h2>
+                      <Link href={`/jobs/${job.slug || job.id}`}>
+                        {job.title}
+                      </Link>
+                    </h2>
                     <p>{job.company?.name || "Company"}</p>
                   </div>
 
@@ -111,12 +125,12 @@ export default async function JobsPage({ searchParams }) {
                 </div>
 
                 <p className="job-description">
-                  {job.description}
+                  {plainPreview(job.description)}
                 </p>
 
                 <div className="job-meta">
                   <span>⌖ {job.location || "Location not specified"}</span>
-                  <span>₹ {formatSalary(job.salaryMin, job.salaryMax)}</span>
+                  <span>{formatSalary(job.salaryMin, job.salaryMax)}</span>
                   <span>▦ {formatDate(job.createdAt)}</span>
                 </div>
 
@@ -129,23 +143,28 @@ export default async function JobsPage({ searchParams }) {
                 )}
 
                 <div className="job-card-footer">
-                  <span>
-                    {job._count?.applications || 0} applicants
-                  </span>
+                  <span>{job._count?.applications || 0} applicants</span>
 
-                  <a
-                    href={`${DASHBOARD_URL}/login?jobId=${encodeURIComponent(job.id)}`}
-                    className="apply-job-btn"
-                  >
-                    Apply Now
-                  </a>
+                  <div className="job-card-actions">
+                    <Link
+                      href={`/jobs/${job.slug || job.id}`}
+                      className="view-job-btn"
+                    >
+                      View Details
+                    </Link>
+
+                    <a
+                      href={`${DASHBOARD_URL}/login?jobId=${encodeURIComponent(job.id)}`}
+                      className="apply-job-btn"
+                    >
+                      Apply Now
+                    </a>
+                  </div>
                 </div>
-
               </article>
             ))}
           </div>
         )}
-
       </div>
     </main>
   );
