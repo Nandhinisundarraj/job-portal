@@ -112,9 +112,7 @@ export default async function JobsPage({ searchParams }) {
 
                   <div className="job-title-section">
                     <h2>
-                      <Link href={`/jobs/${job.slug || job.id}`}>
-                        {job.title}
-                      </Link>
+                      <Link href={`/jobs/${job.id}`}>{job.title}</Link>
                     </h2>
                     <p>{job.company?.name || "Company"}</p>
                   </div>
@@ -146,10 +144,7 @@ export default async function JobsPage({ searchParams }) {
                   <span>{job._count?.applications || 0} applicants</span>
 
                   <div className="job-card-actions">
-                    <Link
-                      href={`/jobs/${job.slug || job.id}`}
-                      className="view-job-btn"
-                    >
+                    <Link href={`/jobs/${job.id}`} className="view-job-btn">
                       View Details
                     </Link>
 
