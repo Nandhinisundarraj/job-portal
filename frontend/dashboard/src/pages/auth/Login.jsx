@@ -1,4 +1,3 @@
-
 import { useState, useContext } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { Eye, EyeOff } from "lucide-react";
@@ -37,14 +36,13 @@ function Login() {
       navigate("/verify-otp", {
         state: { email: formData.email },
       });
-
     } catch (err) {
       console.error("Login error:", err);
 
       setError(
         err.response?.data?.message ||
-        err.message ||
-        "Login failed. Please try again."
+          err.message ||
+          "Login failed. Please try again."
       );
     } finally {
       setLoading(false);
@@ -54,7 +52,10 @@ function Login() {
   return (
     <div className="auth-page">
       <div className="auth-card">
-        <a href="http://localhost:3000/" className="back-home">
+        <a
+          href="https://job-portal-kappa-jet.vercel.app/"
+          className="back-home"
+        >
           ← Back to Home
         </a>
 
@@ -89,26 +90,20 @@ function Login() {
               onClick={() => setShowPassword((prev) => !prev)}
               aria-label={showPassword ? "Hide password" : "Show password"}
             >
-              {showPassword ? (
-                <EyeOff size={18} />
-              ) : (
-                <Eye size={18} />
-              )}
+              {showPassword ? <EyeOff size={18} /> : <Eye size={18} />}
             </button>
           </div>
 
-          {error && (
-            <p className="error-message">{error}</p>
-          )}
+          {error && <p className="error-message">{error}</p>}
 
           <button type="submit" disabled={loading}>
             {loading ? "Sending OTP..." : "Login"}
-          </button><br />
+          </button>
+          <br />
         </form>
 
         <p>
-          Don't have an account?{" "}
-          <Link to="/register">Register</Link>
+          Don't have an account? <Link to="/register">Register</Link>
         </p>
       </div>
     </div>
