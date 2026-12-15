@@ -116,7 +116,7 @@ function Register() {
     <div className="auth-page">
       <div className="auth-card">
 
-        <a href="http://localhost:3000/" className="back-home">
+        <a href="https://job-portal-kappa-jet.vercel.app" className="back-home">
           ← Back to Home
         </a>
 
