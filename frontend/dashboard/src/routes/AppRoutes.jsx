@@ -30,17 +30,24 @@ import Forbidden from "../pages/common/Forbidden";
 // Route protection
 import ProtectedRoute from "../components/common/ProtectedRoute";
 import RoleRoute from "../components/common/RoleRoute";
+import GuestRoute from "../components/common/GuestRoute";
 
 function AppRoutes() {
   return (
     <Routes>
       {/* Default route */}
-      <Route path="/" element={<Navigate to="/login" replace />} />
+      <Route
+        path="/"
+        element={<Navigate to="/login" replace />}
+      />
 
-      {/* Authentication routes */}
-      <Route path="/login" element={<Login />} />
-      <Route path="/register" element={<Register />} />
-      <Route path="/verify-otp" element={<VerifyOtp />} />
+      {/* Guest authentication routes */}
+      <Route element={<GuestRoute />}>
+        <Route path="/login" element={<Login />} />
+        <Route path="/register" element={<Register />} />
+        <Route path="/verify-otp" element={<VerifyOtp />} />
+      </Route>
+
       {/* Candidate routes */}
       <Route element={<ProtectedRoute />}>
         <Route element={<RoleRoute allowedRole="CANDIDATE" />}>
@@ -76,7 +83,10 @@ function AppRoutes() {
       <Route path="/forbidden" element={<Forbidden />} />
 
       {/* Page not found */}
-      <Route path="*" element={<h1>404 - Page Not Found</h1>} />
+      <Route
+        path="*"
+        element={<h1>404 - Page Not Found</h1>}
+      />
     </Routes>
   );
 }

@@ -1,5 +1,10 @@
 
-import { createContext, useEffect, useState } from "react";
+import {
+  createContext,
+  useCallback,
+  useEffect,
+  useState,
+} from "react";
 
 import {
   loginUser,
@@ -10,10 +15,34 @@ import {
 
 export const AuthContext = createContext();
 
+// Decode JWT expiration time
+const getTokenExpiry = (token) => {
+  try {
+    const payload = token.split(".")[1];
+
+    const base64 = payload
+      .replace(/-/g, "+")
+      .replace(/_/g, "/");
+
+    const decoded = JSON.parse(
+      atob(base64)
+    );
+
+    return decoded.exp ? decoded.exp * 1000 : null;
+  } catch {
+    return null;
+  }
+};
+
 export function AuthProvider({ children }) {
   const [user, setUser] = useState(() => {
     const savedUser = localStorage.getItem("user");
-    return savedUser ? JSON.parse(savedUser) : null;
+
+    try {
+      return savedUser ? JSON.parse(savedUser) : null;
+    } catch {
+      return null;
+    }
   });
 
   const [token, setToken] = useState(() =>
@@ -23,21 +52,32 @@ export function AuthProvider({ children }) {
   const [loading, setLoading] = useState(true);
 
   // Logout
-  const logout = () => {
+  const logout = useCallback(() => {
     localStorage.removeItem("token");
     localStorage.removeItem("user");
 
     setUser(null);
     setToken(null);
-  };
+  }, []);
 
   // Verify logged-in user when application loads
   useEffect(() => {
+    let active = true;
+
     const verifyUser = async () => {
       const savedToken = localStorage.getItem("token");
 
       if (!savedToken) {
-        setLoading(false);
+        if (active) setLoading(false);
+        return;
+      }
+
+      // Check JWT expiration before calling the API
+      const expiry = getTokenExpiry(savedToken);
+
+      if (!expiry || expiry <= Date.now()) {
+        logout();
+        if (active) setLoading(false);
         return;
       }
 
@@ -46,6 +86,8 @@ export function AuthProvider({ children }) {
 
         const currentUser =
           data.user ?? data.data?.user ?? data.data ?? data;
+
+        if (!active) return;
 
         setUser(currentUser);
         setToken(savedToken);
@@ -58,24 +100,57 @@ export function AuthProvider({ children }) {
         console.error("User verification failed:", error);
         logout();
       } finally {
-        setLoading(false);
+        if (active) setLoading(false);
       }
     };
 
     verifyUser();
-  }, []);
 
-  // Login - Validate email and password, then send OTP
+    return () => {
+      active = false;
+    };
+  }, [logout]);
+
+  // Automatically logout when JWT expires
+  useEffect(() => {
+    if (!token) return;
+
+    const expiry = getTokenExpiry(token);
+
+    if (!expiry || expiry <= Date.now()) {
+      logout();
+      return;
+    }
+
+    const remainingTime = expiry - Date.now();
+
+    const timer = setTimeout(() => {
+      logout();
+    }, remainingTime);
+
+    // Recheck expiration when the user returns to the tab
+    const checkExpiry = () => {
+      if (Date.now() >= expiry) {
+        logout();
+      }
+    };
+
+    window.addEventListener("focus", checkExpiry);
+    document.addEventListener("visibilitychange", checkExpiry);
+
+    return () => {
+      clearTimeout(timer);
+      window.removeEventListener("focus", checkExpiry);
+      document.removeEventListener("visibilitychange", checkExpiry);
+    };
+  }, [token, logout]);
+
+  // Login - email and password, then OTP
   const login = async (credentials) => {
-    const data = await loginUser(credentials);
-
-    // Do not store JWT here.
-    // Backend sends OTP after successful credential validation.
-
-    return data;
+    return await loginUser(credentials);
   };
 
-  // Verify OTP - Receive JWT and user details
+  // Verify OTP - receive JWT and user details
   const verifyLoginOtp = async (otpData) => {
     const data = await verifyOtpApi(otpData);
 
@@ -86,10 +161,17 @@ export function AuthProvider({ children }) {
       data.token ?? data.data?.token;
 
     if (!currentUser || !authToken) {
-      throw new Error("Invalid OTP verification response from server");
+      throw new Error(
+        "Invalid OTP verification response from server"
+      );
     }
 
-    // Store user and JWT only after OTP verification
+    const expiry = getTokenExpiry(authToken);
+
+    if (!expiry || expiry <= Date.now()) {
+      throw new Error("Received an invalid or expired token");
+    }
+
     setUser(currentUser);
     setToken(authToken);
 

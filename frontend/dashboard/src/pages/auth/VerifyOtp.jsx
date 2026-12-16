@@ -15,6 +15,7 @@ function VerifyOtp() {
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(false);
 
+  // Verify OTP
   const handleSubmit = async (e) => {
     e.preventDefault();
 
@@ -27,12 +28,13 @@ function VerifyOtp() {
         otp,
       });
 
+      // Redirect based on user role
       if (loggedInUser.role === "CANDIDATE") {
-        navigate("/candidate");
+        navigate("/candidate", { replace: true });
       } else if (loggedInUser.role === "EMPLOYER") {
-        navigate("/employer");
+        navigate("/employer", { replace: true });
       } else if (loggedInUser.role === "ADMIN") {
-        navigate("/admin");
+        navigate("/admin", { replace: true });
       } else {
         setError("User role is not recognized.");
       }
@@ -49,14 +51,20 @@ function VerifyOtp() {
     }
   };
 
-  // Prevent opening OTP page directly without login
+  // Prevent opening OTP page without login credentials
   if (!email) {
     return (
       <div className="auth-page">
         <div className="auth-card">
           <h2>Login Required</h2>
-          <p>Please login first to receive your verification code.</p>
-          <Link to="/login">Go to Login</Link>
+
+          <p>
+            Please login first to receive your verification code.
+          </p>
+
+          <Link to="/login" replace>
+            Go to Login
+          </Link>
         </div>
       </div>
     );
@@ -65,6 +73,7 @@ function VerifyOtp() {
   return (
     <div className="auth-page">
       <div className="auth-card">
+
         <Link to="/login" className="back-home">
           ← Back to Login
         </Link>
@@ -83,7 +92,9 @@ function VerifyOtp() {
             placeholder="Enter 6-digit OTP"
             value={otp}
             onChange={(e) =>
-              setOtp(e.target.value.replace(/\D/g, "").slice(0, 6))
+              setOtp(
+                e.target.value.replace(/\D/g, "").slice(0, 6)
+              )
             }
             maxLength={6}
             inputMode="numeric"
@@ -102,6 +113,7 @@ function VerifyOtp() {
             {loading ? "Verifying..." : "Verify OTP"}
           </button>
         </form>
+
       </div>
     </div>
   );
